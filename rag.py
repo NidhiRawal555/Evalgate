@@ -8,7 +8,13 @@ from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.vector_stores.chroma import ChromaVectorStore
 
 CONFIG = yaml.safe_load(open("assistant_config.yaml"))
-DOMAIN = CONFIG["domains"][CONFIG["active"]]
+
+ACTIVE_DOMAIN = os.getenv("EVALGATE_DOMAIN", CONFIG["active"])
+
+if ACTIVE_DOMAIN not in CONFIG["domains"]:
+    raise ValueError(f"Unknown domain: {ACTIVE_DOMAIN}")
+
+DOMAIN = CONFIG["domains"][ACTIVE_DOMAIN]
 
 MODEL = CONFIG.get("model", "llama3.1:8b")
 Settings.llm = Ollama(
@@ -27,13 +33,13 @@ def load_index():
     vector_store = ChromaVectorStore(chroma_collection=collection)
 
     if collection.count() == 0:
-        print(f"No saved index for '{CONFIG['active']}'. Building it now...")
+        print(f"No saved index for '{ACTIVE_DOMAIN}''. Building it now...")
         documents = SimpleDirectoryReader(DOMAIN["data_dir"], recursive=True, required_exts=[".md"]).load_data()
         print(f"Loaded {len(documents)} documents")
         storage_context = StorageContext.from_defaults(vector_store=vector_store)
         return VectorStoreIndex.from_documents(documents, storage_context=storage_context, show_progress=True)
 
-    print(f"Loaded saved '{CONFIG['active']}' index with {collection.count()} chunks.")
+    print(f"Loaded saved '{ACTIVE_DOMAIN}' index with {collection.count()} chunks.")
     return VectorStoreIndex.from_vector_store(vector_store)
 
 
