@@ -42,19 +42,44 @@ def load_prompt(version):
         return yaml.safe_load(f)
 
 
+
 def ask(index, question, version="northpeak-v1", top_k=None):
     prompt = load_prompt(version)
+
     engine = index.as_query_engine(
         similarity_top_k=top_k or DOMAIN["top_k"],
         text_qa_template=PromptTemplate(prompt["template"]),
     )
+
     response = engine.query(question)
+
     sources = []
+    retrieved_contexts = []
+
     for n in response.source_nodes:
-        path = n.metadata.get("file_path", n.metadata.get("file_name", ""))
-        try:
-            path = os.path.relpath(path, DOMAIN["data_dir"])
-        except ValueError:
-            pass
-        sources.append({"file": path, "score": round(n.score or 0, 3)})
-    return {"answer": str(response), "sources": sources, "prompt_version": version, "model": MODEL}
+        path = n.metadata.get(
+            "file_path",
+            n.metadata.get("file_name", "")
+        )
+
+        if path:
+            try:
+                path = os.path.relpath(path, DOMAIN["data_dir"])
+            except ValueError:
+                pass
+
+        sources.append({
+            "file": path,
+            "score": round(n.score or 0, 3)
+        })
+
+        # Actual retrieved document text for Ragas
+        retrieved_contexts.append(n.node.get_content())
+
+    return {
+        "answer": str(response),
+        "sources": sources,
+        "retrieved_contexts": retrieved_contexts,
+        "prompt_version": version,
+        "model": MODEL
+    }

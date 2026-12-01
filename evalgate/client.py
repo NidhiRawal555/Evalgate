@@ -25,4 +25,5 @@ class AssistantClient:
         latency = time.time() - start
         answer = str(data.get(self.answer_field, ""))
         sources = data.get(self.sources_field, []) if self.sources_field else []
-        return answer, sources, latency
+        retrieved_contexts = data.get("retrieved_contexts", [])
+        return answer, sources, retrieved_contexts, latency

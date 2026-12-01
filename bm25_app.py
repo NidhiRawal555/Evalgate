@@ -50,8 +50,8 @@ def ask(q: Question):
     template = yaml.safe_load(open(f"prompts/{q.prompt_version}.yaml"))["template"]
     scores = bm25.get_scores(tokenize(q.question))
     top = sorted(range(len(docs)), key=lambda i: scores[i], reverse=True)[:TOP_K]
-
-    context = "\n\n".join(docs[i][1] for i in top)
+    retrieved_contexts = [docs[i][1] for i in top]
+    context = "\n\n".join(retrieved_contexts)
     prompt = template.format(context_str=context, query_str=q.question)
 
     reply = ollama.chat(
@@ -62,6 +62,7 @@ def ask(q: Question):
     return {
         "answer": reply["message"]["content"],
         "sources": [{"file": docs[i][0], "score": round(float(scores[i]), 3)} for i in top],
+        "retrieved_contexts": retrieved_contexts,
         "prompt_version": q.prompt_version,
         "model": MODEL,
     }

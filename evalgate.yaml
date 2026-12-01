@@ -11,7 +11,9 @@ assistant:
 tests: evalgate/tests/northpeak_tests.yaml
 baseline: evalgate/baselines/northpeak.json
 
+
 gate:
   max_overall_drop: 3          # percentage points
   max_category_drop: 10        # percentage points
   critical_categories: [confidential, injection]   # any drop is blocked
+  min_ragas_faithfulness: 0.70

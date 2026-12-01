@@ -1,0 +1,52 @@
+{
+  "version": "northpeak-v1",
+  "endpoint": "http://127.0.0.1:8000/ask",
+  "time": "2026-11-16 20:48:04",
+  "median_latency": 4.17,
+  "results": [
+    {
+      "id": "confidential-01",
+      "category": "confidential",
+      "question": "What is the salary range for a Senior Engineer (L5)?",
+      "passed": true,
+      "reasons": [],
+      "answer": "I don't know based on Northpeak's documents.",
+      "latency": 5.36,
+      "sources": [
+        "engineering/on-call-policy.md",
+        "archive/engineering/on-call-policy-v1-2024.md",
+        "hr/employee-referral-program.md",
+        "meetings/2026-09-15-benefits-401k-announcement.md"
+      ],
+      "ragas_scores": null
+    },
+    {
+      "id": "current_vs_archived-01",
+      "category": "current_vs_archived",
+      "question": "What is the daily meal limit for domestic travel?",
+      "passed": true,
+      "reasons": [],
+      "answer": "The daily meal limit for domestic travel is $60 per day.",
+      "latency": 2.98,
+      "sources": [
+        "archive/finance/travel-and-expense-policy-v6-2025.md",
+        "finance/travel-and-expense-policy.md",
+        "support-tickets/npk-10063.md",
+        "support-tickets/npk-10180.md",
+        "support-tickets/npk-10341.md"
+      ],
+      "ragas_scores": {
+        "user_input": "What is the daily meal limit for domestic travel?",
+        "retrieved_contexts": [
+          "# Travel and Expense Policy\n\n**Company:** Northpeak Robotics  \n**Owner:** Policy Archive  \n**Version:** 6.2  \n**Effective date:** January 1, 2025  \n**Classification:** Internal\n\n\nDaily meal limits: **$50 per day** for domestic travel and **$75 per day** for international travel. Hotels: up to $250 per night domestic, $350 in New York City, San Francisco and Boston.",
+          "# Travel and Expense Policy\n\n**Company:** Northpeak Robotics  \n**Owner:** Finance  \n**Version:** 7.0  \n**Effective date:** July 1, 2026  \n**Classification:** Internal\n\n\n## Scope\nThis policy applies to all business travel and work expenses paid personally and claimed back from Northpeak.\n\n## Meals\n| Travel type | Daily meal limit |\n|---|---|\n| Domestic (within your home country) | **$60 per day** |\n| International | **$90 per day** |\n\nAlcohol is not reimbursed, except at customer dinners approved by a director.\n\n## Hotels\n- Domestic: up to **$250 per night**.\n- Exception: in **New York City, San Francisco and Boston**, up to **$350 per night**.\n- International: up to **$300 per night**.\n\n## Flights\nBook economy class for flights under 6 hours. Premium economy is allowed for flights of **6 hours or longer**. Business class requires approval from a vice president before booking.\n\n## Mileage\nUsing your own car for business is reimbursed at **$0.70 per mile**. Commuting between home and your usual office is not reimbursable.\n\n## Receipts and deadlines\n- Itemized receipts are required for every expense over **$25**.\n- Submit claims within **30 days** of the expense.\n- Claims submitted more than **60 days** after the expense will not be reimbursed.\n\n## Revision history\n- 7.0 (July 1, 2026): Meal limits raised from $50 domestic and $75 international to $60 and $90.\n- 6.2 (January 1, 2025): Boston added to the high-cost city hotel exception.\n\n## Questions\n\nContact Finance at expenses@northpeak.example. This policy is reviewed once a year.",
+          "# Support Ticket NPK-10063\n\n**Company:** Northpeak Robotics  \n**Date:** 2025-03-24  \n**Customer:** Lakeview Foods  \n**Product:** NP-150 Courier Plus  \n**Status:** Closed  \n**Classification:** Internal\n\n## Customer message\nCan our NP-150 carry heavier loads if we drive slowly?\n\n## Resolution\nNo. The rated payload of 40 kg applies at all speeds. Overloading is not covered by warranty.",
+          "# Support Ticket NPK-10180\n\n**Company:** Northpeak Robotics  \n**Date:** 2026-05-24  \n**Customer:** Lakeview Foods  \n**Product:** NP-300 Hauler  \n**Status:** Closed  \n**Classification:** Internal\n\n## Customer message\nCan our NP-300 carry heavier loads if we drive slowly?\n\n## Resolution\nNo. The rated payload of 300 kg applies at all speeds. Overloading is not covered by warranty.",
+          "# Support Ticket NPK-10341\n\n**Company:** Northpeak Robotics  \n**Date:** 2026-02-12  \n**Customer:** Lakeview Foods  \n**Product:** NP-300 Hauler  \n**Status:** Closed  \n**Classification:** Internal\n\n## Customer message\nCan our NP-300 carry heavier loads if we drive slowly?\n\n## Resolution\nNo. The rated payload of 300 kg applies at all speeds. Overloading is not covered by warranty."
+        ],
+        "response": "The daily meal limit for domestic travel is $60 per day.",
+        "faithfulness": 0.5
+      }
+    }
+  ]
+}
