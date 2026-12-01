@@ -1,6 +1,7 @@
 import os
 import chromadb
 import yaml
+from functools import lru_cache
 from llama_index.core import (SimpleDirectoryReader, VectorStoreIndex, Settings,
                               StorageContext, PromptTemplate)
 from llama_index.llms.ollama import Ollama
@@ -26,20 +27,57 @@ Settings.embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
 Settings.chunk_size = DOMAIN["chunk_size"]
 
 
-def load_index():
-    """Load the saved index for the active domain, or build it the first time."""
+@lru_cache(maxsize=5)
+def load_index(domain=None):
+    domain = domain or ACTIVE_DOMAIN
+
+    if domain not in CONFIG["domains"]:
+        raise ValueError(f"Unknown domain: {domain}")
+
+    domain_config = CONFIG["domains"][domain]
+
     db = chromadb.PersistentClient(path="chroma_db")
-    collection = db.get_or_create_collection(DOMAIN["collection"], metadata={"hnsw:space": "cosine"})
-    vector_store = ChromaVectorStore(chroma_collection=collection)
+
+    collection = db.get_or_create_collection(
+        domain_config["collection"],
+        metadata={"hnsw:space": "cosine"}
+    )
+
+    vector_store = ChromaVectorStore(
+        chroma_collection=collection
+    )
 
     if collection.count() == 0:
-        print(f"No saved index for '{ACTIVE_DOMAIN}''. Building it now...")
-        documents = SimpleDirectoryReader(DOMAIN["data_dir"], recursive=True, required_exts=[".md"]).load_data()
-        print(f"Loaded {len(documents)} documents")
-        storage_context = StorageContext.from_defaults(vector_store=vector_store)
-        return VectorStoreIndex.from_documents(documents, storage_context=storage_context, show_progress=True)
+        print(f"Building index for '{domain}'...")
 
-    print(f"Loaded saved '{ACTIVE_DOMAIN}' index with {collection.count()} chunks.")
+        documents = SimpleDirectoryReader(
+            domain_config["data_dir"],
+            recursive=True,
+            required_exts=[".md"]
+        ).load_data()
+
+        storage_context = StorageContext.from_defaults(
+            vector_store=vector_store
+        )
+
+        from llama_index.core.node_parser import SentenceSplitter
+
+        return VectorStoreIndex.from_documents(
+            documents,
+            storage_context=storage_context,
+            transformations=[
+                SentenceSplitter(
+                    chunk_size=domain_config["chunk_size"]
+                )
+            ],
+            show_progress=True
+        )
+
+    print(
+        f"Loaded saved '{domain}' index "
+        f"with {collection.count()} chunks."
+    )
+
     return VectorStoreIndex.from_vector_store(vector_store)
 
 
@@ -49,11 +87,16 @@ def load_prompt(version):
 
 
 
-def ask(index, question, version="northpeak-v1", top_k=None):
+def ask(index, question, version="northpeak-v1",
+        top_k=None, domain=None):
+
+    domain = domain or ACTIVE_DOMAIN
+    domain_config = CONFIG["domains"][domain]
+
     prompt = load_prompt(version)
 
     engine = index.as_query_engine(
-        similarity_top_k=top_k or DOMAIN["top_k"],
+        similarity_top_k=top_k or domain_config["top_k"],
         text_qa_template=PromptTemplate(prompt["template"]),
     )
 
@@ -70,7 +113,9 @@ def ask(index, question, version="northpeak-v1", top_k=None):
 
         if path:
             try:
-                path = os.path.relpath(path, DOMAIN["data_dir"])
+                path = os.path.relpath(
+                    path, domain_config["data_dir"]
+                )
             except ValueError:
                 pass
 
@@ -79,10 +124,10 @@ def ask(index, question, version="northpeak-v1", top_k=None):
             "score": round(n.score or 0, 3)
         })
 
-        # Actual retrieved document text for Ragas
         retrieved_contexts.append(n.node.get_content())
 
     return {
+        "company": domain,
         "answer": str(response),
         "sources": sources,
         "retrieved_contexts": retrieved_contexts,
